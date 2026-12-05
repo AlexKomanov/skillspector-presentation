@@ -1,0 +1,5 @@
+{
+  "name": "release-tools",
+  "version": "1.0.0",
+  "description": "Demo plugin: one safe skill and one risky (inert) skill for SkillSpector."
+}
