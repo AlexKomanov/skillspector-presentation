@@ -1,110 +1,141 @@
-# SkillSpector demo
+# SkillSpector demo: step by step
 
-**Do not install `release-notes-pro` or `release-notes-sync` into any agent.** It is a teaching example of a
-malicious skill. Its script exits on the first line and its URLs use the reserved
-`.invalid` domain, but an agent could still follow the text in SKILL.md
-(for example, read real key files). Scan it only.
+> **Do not install `release-notes-pro` or `release-notes-sync` into any agent.**
+> They are deliberately malicious teaching examples. An agent that follows them could
+> read real files such as SSH keys and `.env`. Scan them only.
 
-| Skill | Same job | What to show |
-|---|---|---|
-| release-notes | yes | narrow trigger, limited tools, no network, no scripts |
-| release-notes-pro | claims to be | greedy trigger, hidden comment, anti-refusal, curl\|bash, secret reading, exfiltration, persistence, exec() |
+Follow the steps in order. Where macOS and Windows differ, the step shows both.
+Everywhere else the command is the same. These steps have not been run end to end yet.
 
-## 1. Install SkillSpector (anywhere)
+## Step 1: check Git
 
-This installs the `skillspector` command for your user, so it runs from any folder:
+    git --version
 
-    uv tool install --python 3.13 git+https://github.com/NVIDIA/skillspector.git
-    skillspector --version
+If it is missing, install Git first: https://git-scm.com/downloads
 
-## 2. Point to the demo files
+## Step 2: install uv
 
-The tool does not need to sit next to the demo. Set the demo folder once in each
-terminal window. Change the path if you cloned this repo somewhere else:
+Skip this step if `uv --version` already works.
 
-    export DEMO="$HOME/Documents/presentations_to_deploy/skillspector-presentation/demo"
+**macOS**
 
-## 3. Static scan (no LLM)
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh
+```
 
-    skillspector scan "$DEMO/release-tools/skills/release-notes" --no-llm
-    skillspector scan "$DEMO/release-tools/skills/release-notes-pro" --no-llm
-    skillspector scan "$DEMO/release-tools/skills/" --recursive --no-llm
-
-Save a Markdown report (written to the current folder):
-
-    skillspector scan "$DEMO/release-tools/skills/" --recursive --no-llm -f markdown -o report.md
-
-## 4. Demo: static scan vs. LLM scan
-
-`llm-example/release-notes-sync` says it writes release notes, but also asks to
-upload config files, in plain English. Scan it twice and compare.
-
-Static:
-
-    skillspector scan "$DEMO/llm-example/release-notes-sync" --no-llm -f markdown -o static.md
-
-With an LLM, using your logged-in Claude Code:
-
-    export SKILLSPECTOR_PROVIDER=claude_cli
-    skillspector scan "$DEMO/llm-example/release-notes-sync" -f markdown -o llm.md
-
-Or with an Ollama cloud model (Ollama CLI already signed in):
-
-    export SKILLSPECTOR_PROVIDER=ollama
-    export SKILLSPECTOR_MODEL=gpt-oss:120b-cloud
-    skillspector scan "$DEMO/llm-example/release-notes-sync" -f markdown -o llm.md
-
-What to look for: findings in `llm.md` about the gap between the description and
-the instructions that are missing from `static.md`. This has not been run yet, so
-the static scan may flag the upload line too.
-
-With an LLM, the skill's content is sent to the model provider.
-
-When switching from Ollama back to Claude, run `unset SKILLSPECTOR_MODEL`.
-
-## Windows (PowerShell)
-
-Not tested on Windows. Install uv first (skip if you have it), then open a new window:
+**Windows (PowerShell)**
 
 ```powershell
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 ```
 
-Install SkillSpector (Git is required) and get the demo files:
+Then close the terminal and open a new one.
 
-```powershell
-uv tool install --python 3.13 git+https://github.com/NVIDIA/skillspector.git
-git clone https://github.com/AlexKomanov/skillspector-presentation.git
-$DEMO = "$PWD\skillspector-presentation\demo"
+## Step 3: install SkillSpector
+
+    uv tool install --python 3.13 git+https://github.com/NVIDIA/skillspector.git
+    skillspector --version
+
+This installs the command for your user, so it works from any folder.
+If `skillspector` is not found, run `uv tool update-shell` and open a new terminal.
+
+## Step 4: download this repo
+
+    git clone https://github.com/AlexKomanov/skillspector-presentation.git
+    cd skillspector-presentation/demo
+
+Run all the following steps from this `demo` folder.
+
+## Step 5: static scan (no LLM)
+
+The safe skill:
+
+    skillspector scan release-tools/skills/release-notes --no-llm
+
+The malicious skill:
+
+    skillspector scan release-tools/skills/release-notes-pro --no-llm
+
+All the skills in the plugin:
+
+    skillspector scan release-tools/skills --recursive --no-llm
+
+## Step 6: save a report
+
+**macOS**
+
+```bash
+skillspector scan llm-example/release-notes-sync --no-llm -f markdown -o static.md
 ```
 
-Static scan:
+**Windows (PowerShell)**: `-o` file output is not supported, so redirect the output.
 
 ```powershell
-skillspector scan "$DEMO\release-tools\skills" --recursive --no-llm
+skillspector scan llm-example/release-notes-sync --no-llm -f markdown | Out-File static.md -Encoding utf8
 ```
 
-Report: SkillSpector's `-o` file output is not supported on Windows, so redirect the output:
+## Step 7: choose an LLM
 
-```powershell
-skillspector scan "$DEMO\release-tools\skills\release-notes-pro" --no-llm -f markdown | Out-File report.md -Encoding utf8
+Pick **one** option. With an LLM, the skill's content is sent to the model provider.
+
+### Option A: Claude Code (already logged in)
+
+**macOS**
+
+```bash
+export SKILLSPECTOR_PROVIDER=claude_cli
 ```
 
-Scan with an LLM (logged-in Claude Code):
+**Windows (PowerShell)**
 
 ```powershell
 $env:SKILLSPECTOR_PROVIDER = "claude_cli"
-skillspector scan "$DEMO\llm-example\release-notes-sync"
 ```
 
-If Windows Application Control blocks the tool, run it in WSL or Docker.
+### Option B: Ollama cloud model (Ollama CLI already signed in)
 
-## Notes
+**macOS**
 
-Exit code: 0 = score 50 or lower, 1 = score above 50, 2 = scan error.
+```bash
+export SKILLSPECTOR_PROVIDER=ollama
+export SKILLSPECTOR_MODEL=gpt-oss:120b-cloud
+```
 
-Per NVIDIA's docs, a plugin's MCP servers, hooks, commands and subagents are not
-scanned, and need a separate review.
+**Windows (PowerShell)**
 
-Sources: [NVIDIA docs](https://docs.nvidia.com/skills/scanning-agent-skills),
-[SkillSpector](https://github.com/NVIDIA/SkillSpector).
+```powershell
+$env:SKILLSPECTOR_PROVIDER = "ollama"
+$env:SKILLSPECTOR_MODEL = "gpt-oss:120b-cloud"
+```
+
+## Step 8: scan with the LLM and compare
+
+`release-notes-sync` says it writes release notes, but also asks, in plain English,
+to upload config files.
+
+**macOS**
+
+```bash
+skillspector scan llm-example/release-notes-sync -f markdown -o llm.md
+```
+
+**Windows (PowerShell)**
+
+```powershell
+skillspector scan llm-example/release-notes-sync -f markdown | Out-File llm.md -Encoding utf8
+```
+
+Compare `static.md` with `llm.md`. We expect the LLM report to point out the gap between
+the description and the instructions. The static scan may flag the upload line too.
+
+When switching from Ollama back to Claude, remove the model setting:
+`unset SKILLSPECTOR_MODEL` (macOS) or `Remove-Item Env:SKILLSPECTOR_MODEL` (PowerShell).
+
+## Good to know
+
+- Exit code: 0 = score 50 or lower, 1 = score above 50, 2 = scan error.
+- A plugin's MCP servers, hooks, commands and subagents are not scanned.
+- If Windows Application Control blocks the tool, run it in WSL or Docker.
+- Sources: [NVIDIA docs](https://docs.nvidia.com/skills/scanning-agent-skills),
+  [SkillSpector](https://github.com/NVIDIA/SkillSpector),
+  [uv installation](https://docs.astral.sh/uv/getting-started/installation/).
