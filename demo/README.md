@@ -7,6 +7,17 @@
 Follow the steps in order. Where macOS and Windows differ, the step shows both.
 Everywhere else the command is the same. These steps have not been run end to end yet.
 
+## Shortcut: ask your AI tool to install it
+
+Give Claude Code (or another AI coding tool) this prompt instead of doing steps 1-3:
+
+```text
+Help me install SkillSpector by following https://docs.nvidia.com/skills/scanning-agent-skills#install
+Explain each command before you run it.
+```
+
+Read each command before you approve it.
+
 ## Step 1: check Git
 
     git --version
