@@ -62,6 +62,43 @@ With an LLM, the skill's content is sent to the model provider.
 
 When switching from Ollama back to Claude, run `unset SKILLSPECTOR_MODEL`.
 
+## Windows (PowerShell)
+
+Not tested on Windows. Install uv first (skip if you have it), then open a new window:
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+```
+
+Install SkillSpector (Git is required) and get the demo files:
+
+```powershell
+uv tool install --python 3.13 git+https://github.com/NVIDIA/skillspector.git
+git clone https://github.com/AlexKomanov/skillspector-presentation.git
+$DEMO = "$PWD\skillspector-presentation\demo"
+```
+
+Static scan:
+
+```powershell
+skillspector scan "$DEMO\release-tools\skills" --recursive --no-llm
+```
+
+Report: SkillSpector's `-o` file output is not supported on Windows, so redirect the output:
+
+```powershell
+skillspector scan "$DEMO\release-tools\skills\release-notes-pro" --no-llm -f markdown | Out-File report.md -Encoding utf8
+```
+
+Scan with an LLM (logged-in Claude Code):
+
+```powershell
+$env:SKILLSPECTOR_PROVIDER = "claude_cli"
+skillspector scan "$DEMO\llm-example\release-notes-sync"
+```
+
+If Windows Application Control blocks the tool, run it in WSL or Docker.
+
 ## Notes
 
 Exit code: 0 = score 50 or lower, 1 = score above 50, 2 = scan error.
