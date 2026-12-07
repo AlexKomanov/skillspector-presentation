@@ -111,35 +111,98 @@ skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/
 
 Pick **one** option. With an LLM, the skill's content is sent to the model provider.
 
-### Option A: Claude Code (already logged in)
+SkillSpector has no settings screen. It reads **environment variables** from the terminal:
+paste the lines below into your terminal, then run the scan **in the same window**.
+Closing the window removes them.
 
-**macOS**
+### Option A: Claude Code in the terminal, with Claude Haiku 5.5
+
+No API key is needed. SkillSpector uses your Claude Code login.
+
+**A1. Install Claude Code** (skip if `claude --version` already works)
+
+macOS:
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+```
+
+Windows (PowerShell):
+
+```powershell
+irm https://claude.ai/install.ps1 | iex
+```
+
+Then open a new terminal and check:
+
+    claude --version
+
+**A2. Log in** (a browser window opens)
+
+    claude auth login
+
+**A3. Choose Claude Code and the Haiku 5.5 model**
+
+macOS:
 
 ```bash
 export SKILLSPECTOR_PROVIDER=claude_cli
+export SKILLSPECTOR_MODEL=claude-haiku-5-5
 ```
 
-**Windows (PowerShell)**
+Windows (PowerShell):
 
 ```powershell
 $env:SKILLSPECTOR_PROVIDER = "claude_cli"
+$env:SKILLSPECTOR_MODEL = "claude-haiku-5-5"
 ```
 
-### Option B: Ollama cloud model (Ollama CLI already signed in)
+Continue with step 9 in the same window.
+
+### Option B: a model through OpenRouter
+
+Create an API key at https://openrouter.ai/settings/keys.
+
+Choose a model:
+
+- `openrouter/free`: free. It picks one of the free models **at random**, so results can differ
+  between runs. Free models can have usage limits and their own data policies.
+  Details: https://openrouter.ai/openrouter/free
+- `openai/gpt-oss-120b`: paid, and the same model on every run.
+
+The commands below use the free one.
+Replace `your-openrouter-key` with your key. Do not save the key in project files
+and do not show it on screen while presenting.
 
 **macOS**
 
 ```bash
-export SKILLSPECTOR_PROVIDER=ollama
-export SKILLSPECTOR_MODEL=gpt-oss:120b-cloud
+export SKILLSPECTOR_PROVIDER=openai_compatible
+export SKILLSPECTOR_COMPAT_BASE_URL=https://openrouter.ai/api/v1
+export SKILLSPECTOR_COMPAT_API_KEY=your-openrouter-key
+export SKILLSPECTOR_MODEL=openrouter/free
 ```
+
+To type the key without showing it or saving it in the shell history, run this instead
+of the `SKILLSPECTOR_COMPAT_API_KEY` line, paste the key and press Enter:
+
+```bash
+read -s SKILLSPECTOR_COMPAT_API_KEY && export SKILLSPECTOR_COMPAT_API_KEY
+```
+
+Check what is set, without printing the key: `env | grep SKILLSPECTOR | grep -v KEY`
 
 **Windows (PowerShell)**
 
 ```powershell
-$env:SKILLSPECTOR_PROVIDER = "ollama"
-$env:SKILLSPECTOR_MODEL = "gpt-oss:120b-cloud"
+$env:SKILLSPECTOR_PROVIDER = "openai_compatible"
+$env:SKILLSPECTOR_COMPAT_BASE_URL = "https://openrouter.ai/api/v1"
+$env:SKILLSPECTOR_COMPAT_API_KEY = "your-openrouter-key"
+$env:SKILLSPECTOR_MODEL = "openrouter/free"
 ```
+
+You can use another model ID from https://openrouter.ai/models?supported_parameters=structured_outputs.
+A warning about missing token-limit info for the model means SkillSpector uses its default limit.
 
 ## Step 9: scan with the LLM and compare
 
@@ -161,8 +224,8 @@ skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/
 Compare `static.md` with `llm.md`. We expect the LLM report to point out the gap between
 the description and the instructions. The static scan may flag the upload line too.
 
-When switching from Ollama back to Claude, remove the model setting:
-`unset SKILLSPECTOR_MODEL` (macOS) or `Remove-Item Env:SKILLSPECTOR_MODEL` (PowerShell).
+To switch between the options, set all the variables of the new option again,
+including `SKILLSPECTOR_MODEL`.
 
 ## Good to know
 
