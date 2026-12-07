@@ -107,15 +107,18 @@ skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/
 skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/main/demo/llm-example/release-notes-sync --no-llm -f markdown | Out-File static.md -Encoding utf8
 ```
 
-## Step 8: choose an LLM
+## Step 8: set the provider
 
-Pick **one** option. With an LLM, the skill's content is sent to the model provider.
+The static scan is done. For a scan with an LLM, first set the **provider** (who runs the model),
+then the **model** (step 9). With an LLM, the skill's content is sent to the model provider.
 
 SkillSpector has no settings screen. It reads **environment variables** from the terminal:
-paste the lines below into your terminal, then run the scan **in the same window**.
+paste the lines into your terminal and stay **in the same window** through step 10.
 Closing the window removes them.
 
-### Option A: Claude Code in the terminal, with Claude Haiku 5.5
+Pick **one** provider.
+
+### Option A: Claude Code in the terminal
 
 No API key is needed. SkillSpector uses your Claude Code login.
 
@@ -141,70 +144,93 @@ Then open a new terminal and check:
 
     claude auth login
 
-**A3. Choose Claude Code and the Haiku 5.5 model**
+**A3. Set the provider**
 
 macOS:
 
 ```bash
 export SKILLSPECTOR_PROVIDER=claude_cli
-export SKILLSPECTOR_MODEL=claude-haiku-5-5
 ```
 
 Windows (PowerShell):
 
 ```powershell
 $env:SKILLSPECTOR_PROVIDER = "claude_cli"
+```
+
+### Option B: OpenRouter
+
+Create an API key at https://openrouter.ai/settings/keys.
+Replace `your-openrouter-key` with your key. Do not save the key in project files
+and do not show it on screen while presenting.
+
+macOS:
+
+```bash
+export SKILLSPECTOR_PROVIDER=openai_compatible
+export SKILLSPECTOR_COMPAT_BASE_URL=https://openrouter.ai/api/v1
+export SKILLSPECTOR_COMPAT_API_KEY=your-openrouter-key
+```
+
+To type the key without showing it or saving it in the shell history, run this instead
+of the last line, paste the key and press Enter:
+
+```bash
+read -s SKILLSPECTOR_COMPAT_API_KEY && export SKILLSPECTOR_COMPAT_API_KEY
+```
+
+Windows (PowerShell):
+
+```powershell
+$env:SKILLSPECTOR_PROVIDER = "openai_compatible"
+$env:SKILLSPECTOR_COMPAT_BASE_URL = "https://openrouter.ai/api/v1"
+$env:SKILLSPECTOR_COMPAT_API_KEY = "your-openrouter-key"
+```
+
+## Step 9: set the model
+
+Use the model that matches the provider you chose in step 8.
+
+### Option A: Claude Code, with Claude Haiku 5.5
+
+macOS:
+
+```bash
+export SKILLSPECTOR_MODEL=claude-haiku-5-5
+```
+
+Windows (PowerShell):
+
+```powershell
 $env:SKILLSPECTOR_MODEL = "claude-haiku-5-5"
 ```
 
-Continue with step 9 in the same window.
-
-### Option B: a model through OpenRouter
-
-Create an API key at https://openrouter.ai/settings/keys.
-
-Choose a model:
+### Option B: OpenRouter
 
 - `openrouter/free`: free. It picks one of the free models **at random**, so results can differ
   between runs. Free models can have usage limits and their own data policies.
   Details: https://openrouter.ai/openrouter/free
 - `openai/gpt-oss-120b`: paid, and the same model on every run.
 
-The commands below use the free one.
-Replace `your-openrouter-key` with your key. Do not save the key in project files
-and do not show it on screen while presenting.
-
-**macOS**
+macOS:
 
 ```bash
-export SKILLSPECTOR_PROVIDER=openai_compatible
-export SKILLSPECTOR_COMPAT_BASE_URL=https://openrouter.ai/api/v1
-export SKILLSPECTOR_COMPAT_API_KEY=your-openrouter-key
 export SKILLSPECTOR_MODEL=openrouter/free
 ```
 
-To type the key without showing it or saving it in the shell history, run this instead
-of the `SKILLSPECTOR_COMPAT_API_KEY` line, paste the key and press Enter:
-
-```bash
-read -s SKILLSPECTOR_COMPAT_API_KEY && export SKILLSPECTOR_COMPAT_API_KEY
-```
-
-Check what is set, without printing the key: `env | grep SKILLSPECTOR | grep -v KEY`
-
-**Windows (PowerShell)**
+Windows (PowerShell):
 
 ```powershell
-$env:SKILLSPECTOR_PROVIDER = "openai_compatible"
-$env:SKILLSPECTOR_COMPAT_BASE_URL = "https://openrouter.ai/api/v1"
-$env:SKILLSPECTOR_COMPAT_API_KEY = "your-openrouter-key"
 $env:SKILLSPECTOR_MODEL = "openrouter/free"
 ```
 
-You can use another model ID from https://openrouter.ai/models?supported_parameters=structured_outputs.
-A warning about missing token-limit info for the model means SkillSpector uses its default limit.
+For the paid model, write `openai/gpt-oss-120b` instead. Other model IDs:
+https://openrouter.ai/models?supported_parameters=structured_outputs.
+A warning about missing token-limit info means SkillSpector uses its default limit.
 
-## Step 9: scan with the LLM and compare
+Check what is set, without printing the key (macOS): `env | grep SKILLSPECTOR | grep -v KEY`
+
+## Step 10: scan with the LLM and compare
 
 `release-notes-sync` says it writes release notes, but also asks, in plain English,
 to upload config files.
@@ -224,8 +250,7 @@ skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/
 Compare `static.md` with `llm.md`. We expect the LLM report to point out the gap between
 the description and the instructions. The static scan may flag the upload line too.
 
-To switch between the options, set all the variables of the new option again,
-including `SKILLSPECTOR_MODEL`.
+To switch to the other provider, repeat steps 8 and 9.
 
 ## Good to know
 
