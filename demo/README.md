@@ -50,42 +50,64 @@ Then close the terminal and open a new one.
 This installs the command for your user, so it works from any folder.
 If `skillspector` is not found, run `uv tool update-shell` and open a new terminal.
 
-## Step 4: download this repo
+## Step 4: how to point at a skill
 
-    git clone https://github.com/AlexKomanov/skillspector-presentation.git
-    cd skillspector-presentation/demo
+SkillSpector is installed once, and you can run it from **any folder**.
+You do not need to move into the skill's folder. Instead, tell the command where the skill is:
 
-Run all the following steps from this `demo` folder.
+- a **GitHub link**, to check a skill before you download it
+- a **full path**, for a skill that is already on your computer
 
-## Step 5: static scan (no LLM)
+## Step 5: scan from GitHub (nothing to download yourself)
+
+SkillSpector fetches the files itself. Use the link to the skill's folder
+(`.../tree/<branch>/<folder>`). The commands are the same on macOS and Windows.
 
 The safe skill:
 
-    skillspector scan release-tools/skills/release-notes --no-llm
+    skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/main/demo/release-tools/skills/release-notes --no-llm
 
 The malicious skill:
 
-    skillspector scan release-tools/skills/release-notes-pro --no-llm
+    skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/main/demo/release-tools/skills/release-notes-pro --no-llm
 
 All the skills in the plugin:
 
-    skillspector scan release-tools/skills --recursive --no-llm
+    skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/main/demo/release-tools/skills --recursive --no-llm
 
-## Step 6: save a report
+## Step 6: scan a local folder with a full path
+
+To have something local to scan, download this repo into your home folder:
+
+    git clone https://github.com/AlexKomanov/skillspector-presentation.git "$HOME/skillspector-presentation"
+
+Stay where you are and pass the full path. `$HOME` is your home folder,
+and these commands work both in the macOS terminal and in PowerShell:
+
+    skillspector scan "$HOME/skillspector-presentation/demo/release-tools/skills/release-notes" --no-llm
+    skillspector scan "$HOME/skillspector-presentation/demo/release-tools/skills/release-notes-pro" --no-llm
+    skillspector scan "$HOME/skillspector-presentation/demo/release-tools/skills" --recursive --no-llm
+
+For your own skill, replace the path with the full path to its folder, for example
+`/Users/<name>/projects/my-skill` (macOS) or `C:\Users\<name>\projects\my-skill` (Windows).
+
+## Step 7: save a report
+
+The report is saved in the folder you are in now.
 
 **macOS**
 
 ```bash
-skillspector scan llm-example/release-notes-sync --no-llm -f markdown -o static.md
+skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/main/demo/llm-example/release-notes-sync --no-llm -f markdown -o static.md
 ```
 
 **Windows (PowerShell)**: `-o` file output is not supported, so redirect the output.
 
 ```powershell
-skillspector scan llm-example/release-notes-sync --no-llm -f markdown | Out-File static.md -Encoding utf8
+skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/main/demo/llm-example/release-notes-sync --no-llm -f markdown | Out-File static.md -Encoding utf8
 ```
 
-## Step 7: choose an LLM
+## Step 8: choose an LLM
 
 Pick **one** option. With an LLM, the skill's content is sent to the model provider.
 
@@ -119,7 +141,7 @@ $env:SKILLSPECTOR_PROVIDER = "ollama"
 $env:SKILLSPECTOR_MODEL = "gpt-oss:120b-cloud"
 ```
 
-## Step 8: scan with the LLM and compare
+## Step 9: scan with the LLM and compare
 
 `release-notes-sync` says it writes release notes, but also asks, in plain English,
 to upload config files.
@@ -127,13 +149,13 @@ to upload config files.
 **macOS**
 
 ```bash
-skillspector scan llm-example/release-notes-sync -f markdown -o llm.md
+skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/main/demo/llm-example/release-notes-sync -f markdown -o llm.md
 ```
 
 **Windows (PowerShell)**
 
 ```powershell
-skillspector scan llm-example/release-notes-sync -f markdown | Out-File llm.md -Encoding utf8
+skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/main/demo/llm-example/release-notes-sync -f markdown | Out-File llm.md -Encoding utf8
 ```
 
 Compare `static.md` with `llm.md`. We expect the LLM report to point out the gap between
