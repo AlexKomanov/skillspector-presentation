@@ -126,6 +126,15 @@ and these commands work both in the macOS terminal and in PowerShell:
 For your own skill, replace the path with the full path to its folder, for example
 `/Users/<name>/projects/my-skill` (macOS) or `C:\Users\<name>\projects\my-skill` (Windows).
 
+### Scan a zip file
+
+When you get a skill as a file, scan the zip as it is. You do not need to open it yourself.
+This repo has an example (it holds `release-notes-sync`):
+
+    skillspector scan "$HOME/skillspector-presentation/demo/llm-example.zip" --no-llm
+
+For your own file, pass the full path to the `.zip`.
+
 ## Step 7: save a report
 
 The report is saved in the folder you are in now.
