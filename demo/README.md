@@ -75,6 +75,41 @@ All the skills in the plugin:
 
     skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/main/demo/release-tools/skills --recursive --no-llm
 
+### What the results look like
+
+An illustration of the two ends of the scale.
+
+**You can install:**
+
+```text
+ Score           5/100
+ Severity        LOW
+ Recommendation  SAFE
+```
+
+**Do not install:**
+
+```text
+ Score           100/100
+ Severity        CRITICAL
+ Recommendation  DO NOT INSTALL
+```
+
+Even with `SAFE`, read the skill before you install it.
+
+A **misleading** `SAFE`: this is the static result for `release-notes-sync`, which asks
+to upload config files to a server.
+
+```text
+        Risk Assessment
+ Score           5/100
+ Severity        LOW
+ Recommendation  SAFE
+```
+
+`SAFE` does not guarantee there is no risk. Read `SKILL.md` yourself before you install,
+or scan with an LLM (step 8).
+
 ## Step 6: scan a local folder with a full path
 
 To have something local to scan, download this repo into your home folder:
@@ -116,8 +151,7 @@ SkillSpector has no settings screen. It reads **environment variables** from the
 paste the lines into your terminal and run the scan **in the same window**.
 Closing the window removes them.
 
-Step 8 is the full path with Claude Code. Step 9 is the full path with OpenRouter.
-You need only one of them.
+This demo uses Claude Code (`claude_cli`).
 
 The scanned skill, `release-notes-sync`, says it writes release notes, but also asks,
 in plain English, to upload config files.
@@ -192,74 +226,24 @@ Windows (PowerShell):
 skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/main/demo/llm-example/release-notes-sync -f markdown | Out-File llm-claude.md -Encoding utf8
 ```
 
-## Step 9: OpenRouter, from start to scan
+## Step 9: compare the reports
 
-### 9.1 Create an API key
+Compare `static.md` (step 7) with `llm-claude.md` (step 8). In our run the static
+scan rated this skill `SAFE` (5/100). We expect the LLM report to point out the gap between
+the description and the instructions.
 
-Create it at https://openrouter.ai/settings/keys. Do not save the key in project files.
+## Before you choose another model: check structured output
 
-### 9.2 Set the provider and the key
+SkillSpector asks the model for an answer in a **fixed structure** (structured output).
+Before you set a model from any provider, check that the model supports it.
+Otherwise you may see something like this (shortened):
 
-Replace `your-openrouter-key` with your key.
-
-macOS:
-
-```bash
-export SKILLSPECTOR_PROVIDER=openai_compatible
-export SKILLSPECTOR_COMPAT_BASE_URL=https://openrouter.ai/api/v1
-export SKILLSPECTOR_COMPAT_API_KEY=your-openrouter-key
+```text
+WARNING [skillspector.llm_analyzer_base] LLM_REQUEST_FAILURE
+  {"error_class": "StructuredOutputParseError", ...}
+WARNING [skillspector.llm_analyzer_base] LLM structured response validation
+  failed for File: release-notes-sync/SKILL.md; retrying in 2.00s (3/3)
 ```
-
-Windows (PowerShell):
-
-```powershell
-$env:SKILLSPECTOR_PROVIDER = "openai_compatible"
-$env:SKILLSPECTOR_COMPAT_BASE_URL = "https://openrouter.ai/api/v1"
-$env:SKILLSPECTOR_COMPAT_API_KEY = "your-openrouter-key"
-```
-
-### 9.3 Set the model
-
-- `openrouter/free`: free. It picks one of the free models **at random**, so results can differ
-  between runs. Free models can have usage limits and their own data policies.
-  Details: https://openrouter.ai/openrouter/free
-- `openai/gpt-oss-120b`: paid, and the same model on every run.
-
-macOS:
-
-```bash
-export SKILLSPECTOR_MODEL=openrouter/free
-```
-
-Windows (PowerShell):
-
-```powershell
-$env:SKILLSPECTOR_MODEL = "openrouter/free"
-```
-
-For the paid model, write `openai/gpt-oss-120b` instead. Other model IDs:
-https://openrouter.ai/models?supported_parameters=structured_outputs.
-A warning about missing token-limit info means SkillSpector uses its default limit.
-
-### 9.4 Scan
-
-macOS:
-
-```bash
-skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/main/demo/llm-example/release-notes-sync -f markdown -o llm-openrouter.md
-```
-
-Windows (PowerShell):
-
-```powershell
-skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/main/demo/llm-example/release-notes-sync -f markdown | Out-File llm-openrouter.md -Encoding utf8
-```
-
-## Step 10: compare the reports
-
-Compare `static.md` (step 7) with the LLM report from step 8 or 9. We expect the LLM report
-to point out the gap between the description and the instructions. The static scan may flag
-the upload line too.
 
 ## Good to know
 
