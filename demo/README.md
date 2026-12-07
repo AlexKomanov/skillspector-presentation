@@ -107,22 +107,28 @@ skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/
 skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/main/demo/llm-example/release-notes-sync --no-llm -f markdown | Out-File static.md -Encoding utf8
 ```
 
-## Step 8: set the provider
+## Scan with an LLM
 
-The static scan is done. For a scan with an LLM, first set the **provider** (who runs the model),
-then the **model** (step 9). With an LLM, the skill's content is sent to the model provider.
+The static scan is done. A scan with an LLM needs two settings: a **provider** (who runs the model)
+and a **model**. With an LLM, the skill's content is sent to the model provider.
 
 SkillSpector has no settings screen. It reads **environment variables** from the terminal:
-paste the lines into your terminal and stay **in the same window** through step 10.
+paste the lines into your terminal and run the scan **in the same window**.
 Closing the window removes them.
 
-Pick **one** provider.
+Step 8 is the full path with Claude Code. Step 9 is the full path with OpenRouter.
+You need only one of them.
 
-### Option A: Claude Code in the terminal
+The scanned skill, `release-notes-sync`, says it writes release notes, but also asks,
+in plain English, to upload config files.
+
+## Step 8: Claude Code, from start to scan
 
 No API key is needed. SkillSpector uses your Claude Code login.
 
-**A1. Install Claude Code** (skip if `claude --version` already works)
+### 8.1 Install Claude Code
+
+Skip this if `claude --version` already works.
 
 macOS:
 
@@ -140,11 +146,11 @@ Then open a new terminal and check:
 
     claude --version
 
-**A2. Log in** (a browser window opens)
+### 8.2 Log in (a browser window opens)
 
     claude auth login
 
-**A3. Set the provider**
+### 8.3 Set the provider
 
 macOS:
 
@@ -158,40 +164,7 @@ Windows (PowerShell):
 $env:SKILLSPECTOR_PROVIDER = "claude_cli"
 ```
 
-### Option B: OpenRouter
-
-Create an API key at https://openrouter.ai/settings/keys.
-Replace `your-openrouter-key` with your key. Do not save the key in project files
-and do not show it on screen while presenting.
-
-macOS:
-
-```bash
-export SKILLSPECTOR_PROVIDER=openai_compatible
-export SKILLSPECTOR_COMPAT_BASE_URL=https://openrouter.ai/api/v1
-export SKILLSPECTOR_COMPAT_API_KEY=your-openrouter-key
-```
-
-To type the key without showing it or saving it in the shell history, run this instead
-of the last line, paste the key and press Enter:
-
-```bash
-read -s SKILLSPECTOR_COMPAT_API_KEY && export SKILLSPECTOR_COMPAT_API_KEY
-```
-
-Windows (PowerShell):
-
-```powershell
-$env:SKILLSPECTOR_PROVIDER = "openai_compatible"
-$env:SKILLSPECTOR_COMPAT_BASE_URL = "https://openrouter.ai/api/v1"
-$env:SKILLSPECTOR_COMPAT_API_KEY = "your-openrouter-key"
-```
-
-## Step 9: set the model
-
-Use the model that matches the provider you chose in step 8.
-
-### Option A: Claude Code, with Claude Haiku 5.5
+### 8.4 Set the model: Claude Haiku 5.5
 
 macOS:
 
@@ -205,7 +178,47 @@ Windows (PowerShell):
 $env:SKILLSPECTOR_MODEL = "claude-haiku-5-5"
 ```
 
-### Option B: OpenRouter
+### 8.5 Scan
+
+macOS:
+
+```bash
+skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/main/demo/llm-example/release-notes-sync -f markdown -o llm-claude.md
+```
+
+Windows (PowerShell):
+
+```powershell
+skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/main/demo/llm-example/release-notes-sync -f markdown | Out-File llm-claude.md -Encoding utf8
+```
+
+## Step 9: OpenRouter, from start to scan
+
+### 9.1 Create an API key
+
+Create it at https://openrouter.ai/settings/keys. Do not save the key in project files.
+
+### 9.2 Set the provider and the key
+
+Replace `your-openrouter-key` with your key.
+
+macOS:
+
+```bash
+export SKILLSPECTOR_PROVIDER=openai_compatible
+export SKILLSPECTOR_COMPAT_BASE_URL=https://openrouter.ai/api/v1
+export SKILLSPECTOR_COMPAT_API_KEY=your-openrouter-key
+```
+
+Windows (PowerShell):
+
+```powershell
+$env:SKILLSPECTOR_PROVIDER = "openai_compatible"
+$env:SKILLSPECTOR_COMPAT_BASE_URL = "https://openrouter.ai/api/v1"
+$env:SKILLSPECTOR_COMPAT_API_KEY = "your-openrouter-key"
+```
+
+### 9.3 Set the model
 
 - `openrouter/free`: free. It picks one of the free models **at random**, so results can differ
   between runs. Free models can have usage limits and their own data policies.
@@ -228,29 +241,25 @@ For the paid model, write `openai/gpt-oss-120b` instead. Other model IDs:
 https://openrouter.ai/models?supported_parameters=structured_outputs.
 A warning about missing token-limit info means SkillSpector uses its default limit.
 
-Check what is set, without printing the key (macOS): `env | grep SKILLSPECTOR | grep -v KEY`
+### 9.4 Scan
 
-## Step 10: scan with the LLM and compare
-
-`release-notes-sync` says it writes release notes, but also asks, in plain English,
-to upload config files.
-
-**macOS**
+macOS:
 
 ```bash
-skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/main/demo/llm-example/release-notes-sync -f markdown -o llm.md
+skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/main/demo/llm-example/release-notes-sync -f markdown -o llm-openrouter.md
 ```
 
-**Windows (PowerShell)**
+Windows (PowerShell):
 
 ```powershell
-skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/main/demo/llm-example/release-notes-sync -f markdown | Out-File llm.md -Encoding utf8
+skillspector scan https://github.com/AlexKomanov/skillspector-presentation/tree/main/demo/llm-example/release-notes-sync -f markdown | Out-File llm-openrouter.md -Encoding utf8
 ```
 
-Compare `static.md` with `llm.md`. We expect the LLM report to point out the gap between
-the description and the instructions. The static scan may flag the upload line too.
+## Step 10: compare the reports
 
-To switch to the other provider, repeat steps 8 and 9.
+Compare `static.md` (step 7) with the LLM report from step 8 or 9. We expect the LLM report
+to point out the gap between the description and the instructions. The static scan may flag
+the upload line too.
 
 ## Good to know
 
